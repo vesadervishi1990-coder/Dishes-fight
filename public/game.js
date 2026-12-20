@@ -890,7 +890,7 @@ function shatter(pos,k,n,big){
   while(shards.length>360){const s=shards.shift();scene.remove(s.m)}
   if(k==='slipper'){if(ac){tone(90,.12,'square',.25);noise(.12,600,'lowpass',.5)}}else if(isFood(k)){noise(.24,950,'lowpass',.55);tone(145,.14,'triangle',.16)}else smashSound(pos,k);
 }
-function pop(text,col){pops.push({text,col,l:1});if(pops.length>3)pops.shift()}
+function pop(text,col){if(!desktop)return;pops.push({text,col,l:1});if(pops.length>3)pops.shift()}
 function guard(pr){
   const left=shieldUntil-performance.now();
   if(left<=0||pr.v.dot(fwd(me.yaw))>=0)return false;
@@ -1367,8 +1367,7 @@ function drawFx(now){
       const v=pr.p.clone().project(cam),x=(v.x+1)/2*W,y=(1-v.y)/2*H,a=.5+.5*Math.sin(now/60);
       if(tc<.37&&now>=shieldCd&&vh.dot(fwd(me.yaw))<0&&rel.clone().addScaledVector(vh,tc).length()<.5){
         fx2.font='900 18px system-ui';fx2.textAlign='center';fx2.fillStyle='#ffdf56';fx2.strokeStyle='#201713';fx2.lineWidth=5;
-        const cue=desktop?'SPACE!':'TRAY!';
-        fx2.strokeText(cue,W/2,H*.63);fx2.fillText(cue,W/2,H*.63);
+        if(desktop){fx2.strokeText('SPACE!',W/2,H*.63);fx2.fillText('SPACE!',W/2,H*.63)}
       }
       if(v.z<1&&x>0&&x<W&&y>0&&y<H){fx2.strokeStyle=`rgba(255,80,60,${a})`;fx2.lineWidth=3;fx2.beginPath();fx2.arc(x,y,26,0,7);fx2.stroke()}
       else{const loc=rel.clone().applyAxisAngle(new T.Vector3(0,1,0),-me.yaw);const ang=Math.atan2(loc.x,-loc.z);fx2.fillStyle=`rgba(255,80,60,${a})`;fx2.beginPath();fx2.arc(clamp(W/2+Math.sin(ang)*W*.45,20,W-20),clamp(H/2-Math.cos(ang)*H*.45,60,H-20),14,0,7);fx2.fill()}
@@ -1380,12 +1379,12 @@ function drawFx(now){
   if(flash){fx2.fillStyle=`rgba(200,30,20,${flash*.3})`;fx2.fillRect(0,0,W,H)}
   if(charging&&mode==='play'){const cp=clamp((now-charging.t)/1000,0,1);fx2.lineWidth=5;fx2.strokeStyle='rgba(255,255,255,.25)';fx2.beginPath();fx2.arc(W/2,H/2,30,0,7);fx2.stroke();
     fx2.strokeStyle=cp>=1?'#ff5a4a':'#ffd27a';fx2.beginPath();fx2.arc(W/2,H/2,30,-Math.PI/2,-Math.PI/2+cp*Math.PI*2);fx2.stroke();
-    fx2.font='700 13px Inter,sans-serif';fx2.textAlign='center';fx2.fillStyle='#fff';fx2.fillText(cp>=1?'MAX POWER':'Power '+Math.round(cp*100)+'%',W/2,H/2+52)}
+    fx2.font='700 13px Inter,sans-serif';fx2.textAlign='center';fx2.fillStyle='#fff';if(desktop)fx2.fillText(cp>=1?'MAX POWER':'Power '+Math.round(cp*100)+'%',W/2,H/2+52)}
   pops.forEach((p,i)=>{fx2.save();fx2.globalAlpha=Math.min(1,p.l*1.8);fx2.translate(W/2,H*.32-(1-p.l)*30+i*46);const s=1+Math.max(0,p.l-.85)*3;fx2.scale(s,s);fx2.font=Math.round(Math.min(40,W*.92/(p.text.length*.68)))+'px "Archivo Black",Impact,sans-serif';fx2.textAlign='center';fx2.lineWidth=6;fx2.strokeStyle='rgba(0,0,0,.75)';fx2.strokeText(p.text,0,0);fx2.fillStyle=p.col;fx2.fillText(p.text,0,0);fx2.restore()});
   if(mode==='play'&&me.hp<=0&&!spect&&mom.phase!==1){fx2.fillStyle='rgba(0,0,0,.35)';fx2.fillRect(0,0,W,H);fx2.font='44px "Archivo Black",Impact,sans-serif';fx2.textAlign='center';fx2.fillStyle='#fff';fx2.fillText('KNOCKED OUT',W/2,H*.45);fx2.font='700 15px Inter,sans-serif';fx2.fillText('The dishes have claimed another victim.',W/2,H*.45+30)}
 }
 // ---------- feed, speech, host-driven events ----------
-function addFeed(text,ko){const f=$('feed'),li=document.createElement('li');li.textContent=text;if(ko)li.className='ko';f.prepend(li);while(f.children.length>4)f.lastChild.remove();setTimeout(()=>li.remove(),6000)}
+function addFeed(text,ko){if(!desktop)return;const f=$('feed'),li=document.createElement('li');li.textContent=text;if(ko)li.className='ko';f.prepend(li);while(f.children.length>4)f.lastChild.remove();setTimeout(()=>li.remove(),6000)}
 function sayMine(text){const i=LINES.hurt.indexOf(text),j=LINES.ko.indexOf(text),k=LINES.taunt.indexOf(text);sayN++;sayI=i>=0?i:j>=0?100+j:200+Math.max(0,k);pop('"'+text+'"','#ffffff');if(online)pub(true)}
 function lineFrom(i){return i>=200?LINES.taunt[i-200]:i>=100?LINES.ko[i-100]:LINES.hurt[i]}
 $('taunt').addEventListener('click',()=>{audio();if(mode!=='play'||spect||me.hp<=0)return;sayMine(pickLine(LINES.taunt));if(ac){tone(520,.08,'square',.06);setTimeout(()=>tone(780,.1,'square',.06),90)}});
