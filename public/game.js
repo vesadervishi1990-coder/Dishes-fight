@@ -590,6 +590,32 @@ const frying=piece(panArm,new T.CylinderGeometry(.18,.16,.052,40),'#292832',0,-.
 frying.rotation.x=Math.PI/2;
 piece(panArm,new T.TorusGeometry(.174,.009,8,40),'#a6a6af',0,-.436,-.027);
 const chase={panPoint:new T.Vector3(),kick:-Infinity,target:null,until:0,restore:0,next:0,swing:0,route:[],event:0};
+// ---------- Grandma's voice ----------
+// Put your own recordings in public/sounds/ as grandma-arrive.mp3 and
+// grandma-hit.mp3 and they play instead of the phone's Arabic text-to-speech.
+const GRAN_LINES={
+  arrive:['يا ويلي! شو هاد؟!','يا مصيبتي! مين كسر الصحن؟!','ولك شو عملتو؟!','يا الله! صحن ستك!'],
+  hit:['يلعن أبوك!','يلعن أبوك يا ولد!','يلعن أبوك، خذ!']
+};
+const granClips={};
+for(const k of['arrive','hit']){const a=new Audio('sounds/grandma-'+k+'.mp3');a.preload='auto';a.addEventListener('canplaythrough',()=>granClips[k]=a,{once:true});a.addEventListener('error',()=>{},{once:true})}
+let arVoice=null;
+function findVoice(){try{const v=speechSynthesis.getVoices();arVoice=v.find(x=>/^ar/i.test(x.lang)&&/female|zeina|laila|hoda|salma|amira/i.test(x.name))||v.find(x=>/^ar/i.test(x.lang))||null}catch(_){}}
+if(window.speechSynthesis){findVoice();speechSynthesis.addEventListener?.('voiceschanged',findVoice)}
+function gasp(vol){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';f.type='bandpass';f.frequency.value=1100;f.Q.value=2;
+  const t=ac.currentTime;o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(620,t+.18);o.frequency.exponentialRampToValueAtTime(520,t+.42);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22*vol,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)}
+function grandmaSays(kind){
+  const now=performance.now();if(now-(chase.saidAt||0)<900)return;chase.saidAt=now;
+  const line=pickLine(GRAN_LINES[kind]),d=Math.hypot(me.x-granny.position.x,me.z-granny.position.z),vol=clamp(1.4/(1+d*.25),.25,1);
+  say({mesh:granny},line);
+  const clip=granClips[kind];
+  if(clip){try{clip.currentTime=0;clip.volume=vol;clip.play().catch(()=>{})}catch(_){}return}
+  if(kind==='arrive')gasp(vol);
+  if(!window.speechSynthesis)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line);u.lang=arVoice?.lang||'ar-SA';if(arVoice)u.voice=arVoice;
+    u.pitch=kind==='hit'?1.35:1.6;u.rate=kind==='hit'?1.15:1.25;u.volume=vol;setTimeout(()=>speechSynthesis.speak(u),kind==='arrive'?380:0)}catch(_){}
+}
 function outrage(id,now){
   if(!heirloom.visible)return;
   heirloom.visible=false;shatter(heirloom.position,'plate',30,true);
@@ -600,7 +626,7 @@ function outrage(id,now){
   grandmaStep(0,now,0);
   gu.bubble.visible=false;noise(.34,370,'lowpass',.19);
   pop(id===me.id?'RUN! GRANDMA SAW THAT!':'GRANDMA IS FURIOUS!','#ffcb59');
-  tone(155,.5,'sawtooth',.06);
+  tone(155,.5,'sawtooth',.06);grandmaSays('arrive');
   if(online&&id===me.id){chase.event++;pub(true)}
 }
 // Quarter-metre spacing keeps narrow openings such as the pantry reachable.
@@ -674,6 +700,7 @@ function panHit(target,point,now){
   for(const [hz,amp] of [[315,.16],[760,.105],[1263,.05]])
     tone(hz*(blocked?1.55:1),blocked?.56:.26,'sine',amp*vol);
   if(blocked)return;
+  grandmaSays('hit');
   if(target===me){
     hitMe(strike);
     chase.kick=now;chase.roll=Math.sign(Math.cos(me.yaw)*strike.v.x-Math.sin(me.yaw)*strike.v.z)||1;

@@ -72,6 +72,14 @@ button at the top to talk (the browser asks for microphone permission once),
 tap it again to mute. Voice goes directly between phones through PeerJS, so it
 works on Vercel too. The code is in `public/voice.js`.
 
+## Grandma's voice
+
+When Grandma storms in she gasps and shouts in Arabic ("يا ويلي! شو هاد؟!"), and
+when her pan lands she yells "يلعن أبوك!". By default the phone's Arabic
+text-to-speech says the lines. To use real recordings instead, put
+`grandma-arrive.mp3` and `grandma-hit.mp3` in `public/sounds/`. The lines
+themselves are in `GRAN_LINES` in `public/game.js`.
+
 ## Install it as an app
 
 Dish Fight is a web app (PWA), so it installs straight from the browser with
