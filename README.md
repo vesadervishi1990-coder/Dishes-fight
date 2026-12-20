@@ -65,6 +65,18 @@ Any Node.js host that supports WebSockets works. With Render's free plan, for ex
 
 Railway, Fly.io and Glitch work the same way.
 
+## Install it as an app
+
+Dish Fight is a web app (PWA), so it installs straight from the browser with
+its own icon and opens full screen:
+
+- **Android (Chrome):** open your game link, tap the ⋮ menu, then **Install app** (or **Add to Home screen**).
+- **iPhone (Safari):** open your game link, tap **Share**, then **Add to Home Screen**.
+- **Computer (Chrome or Edge):** click the install icon at the right end of the address bar.
+
+`public/manifest.webmanifest` holds the name, colours and icons, and
+`public/sw.js` caches the big files so the app starts fast after the first visit.
+
 ## Controls
 
 | Phone | Computer |
