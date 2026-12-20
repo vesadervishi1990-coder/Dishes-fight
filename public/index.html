@@ -21,7 +21,7 @@
 <div id="stage">
   <canvas id="fx"></canvas>
   <div id="cross" hidden></div>
-  <div class="hud"><div class="hpwrap" id="hpwrap" hidden><span>You</span><div class="bar"><i id="mybar" style="width:100%"></i></div><span id="myhp">100</span></div><span class="pill" id="status">Dish Fight</span><span class="pill" id="roomtag" hidden></span></div>
+  <div class="hud"><div class="hpwrap" id="hpwrap" hidden><span>You</span><div class="bar"><i id="mybar" style="width:100%"></i></div><span id="myhp">100</span></div><span class="pill" id="status">Dish Fight</span><span class="pill" id="roomtag" hidden></span><button class="pill" id="mic" hidden aria-pressed="false" aria-label="Voice chat microphone"><span>🔇</span><span class="t"> Mic off</span></button></div>
   <ul id="feed" aria-live="polite"></ul>
   <div id="temper" hidden><span>Mom</span><meter id="anger" min="0" max="100" value="0"></meter><b id="heat">0%</b></div>
   <button id="pull" hidden>Pull chair</button>
@@ -82,6 +82,7 @@
 <script src="family.js"></script>
 <script src="vendor/peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="voice.js"></script>
 <script src="game.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>

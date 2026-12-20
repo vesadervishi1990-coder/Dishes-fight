@@ -1001,7 +1001,7 @@ function finish(){
 // ---------- online ----------
 const roomP=Promise.resolve(window.DishNet);
 function pub(force){const now=performance.now();if(!net||(!force&&now-lastPub<70))return;lastPub=now;
-  net.presence({...chaosState(now),n:me.name,j:joinT,r:round,hp:me.hp,c:me.c,x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.yaw.toFixed(2),cr:me.cr?1:0,ga:chase.event,th:myThrows,hb:hbList,gp:myGp,sy:{n:sayN,i:sayI},...(isHost()?{ev:mom.seq,pk:pkup.on?{id:pkup.id,x:+pkup.x.toFixed(2),z:+pkup.z.toFixed(2)}:{id:pkup.id}}:{})}).catch(()=>{})}
+  net.presence({...chaosState(now),n:me.name,j:joinT,r:round,hp:me.hp,c:me.c,x:+me.x.toFixed(2),z:+me.z.toFixed(2),y:+me.yaw.toFixed(2),cr:me.cr?1:0,vc:window.DishVoice?.id||undefined,ga:chase.event,th:myThrows,hb:hbList,gp:myGp,sy:{n:sayN,i:sayI},...(isHost()?{ev:mom.seq,pk:pkup.on?{id:pkup.id,x:+pkup.x.toFixed(2),z:+pkup.z.toFixed(2)}:{id:pkup.id}}:{})}).catch(()=>{})}
 async function joinRoom(){
   audio();code=$('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!code){$('menuMsg').textContent='Type a room code first.';return}
@@ -1011,7 +1011,8 @@ async function joinRoom(){
   try{net=await room.join('dish3d-'+code.toLowerCase())}catch(e){$('menuMsg').textContent='Could not reach the game server. Is it running? Practice mode still works.';$('join').disabled=false;return}
   clearPeople();players=[];$('join').disabled=false;online=true;round=0;mode='lobby';resetRound();me.c=0;
   $('lcode').textContent=code;$('roomtag').textContent='Room '+code;$('roomtag').hidden=false;
-  net.onPeers(ch=>{peersNow=ch.peers;sync()});pub(true);show('lobby');status('Waiting for players…');renderLobby();
+  net.onPeers(ch=>{peersNow=ch.peers;sync();window.DishVoice?.update(ch.peers.filter(p=>!p.isMe).map(p=>p.presence.vc))});pub(true);
+  $('mic').hidden=false;window.DishVoice?.start().then(()=>{pub(true);window.DishVoice.update(peersNow.filter(p=>!p.isMe).map(p=>p.presence.vc))});show('lobby');status('Waiting for players…');renderLobby();
 }
 function named(){return peersNow.filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.n==='string')}
 const byJoin=(a,b)=>(+a.presence.j||0)-(+b.presence.j||0)||(a.peer<b.peer?-1:1);
@@ -1057,6 +1058,10 @@ function beginRound(r){
 // ---------- input ----------
 const joy={id:null,ox:0,oy:0,x:0,y:0};let look=null;
 const joyEl=$('joy'),knob=$('knob');
+// ---------- voice chat ----------
+function micUi(on,msg){const b=$('mic');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');const t=msg||(on?'🎤 Mic on':'🔇 Mic off');b.innerHTML='';const i=document.createElement('span'),l=document.createElement('span');i.textContent=t.slice(0,t.indexOf(' '));l.className='t';l.textContent=t.slice(t.indexOf(' '));b.append(i,l)}
+$('mic').addEventListener('click',async()=>{audio();window.DishVoice?.resume();const want=!window.DishVoice?.talking();const ok=await window.DishVoice?.setMic(want);micUi(!!ok,want&&!ok?'🚫 Mic blocked':'')});
+addEventListener('pointerdown',()=>window.DishVoice?.resume(),{passive:true});
 stage.addEventListener('pointerdown',e=>{
   if(mode!=='play'||me.hp<=0||e.target.closest('button,.card'))return;audio();
   if(mom.phase===1&&e.button===0){
@@ -1141,7 +1146,7 @@ $('join').addEventListener('click',joinRoom);
 $('start').addEventListener('click',()=>{audio();beginRound(Math.max(round,...named().map(p=>num(p.presence.r)))+1)});
 $('leave').addEventListener('click',leave);$('toMenu').addEventListener('click',leave);
 $('again').addEventListener('click',()=>{audio();if(online)beginRound(round+1);else startPractice()});
-function leave(){document.exitPointerLock?.();fx2.clearRect(0,0,W,H);if(net){net.leave().catch(()=>{});net=null}online=false;mode='menu';clearPeople();players=[];remote.clear();resetRound();$('roomtag').hidden=true;show('menu');status('Dish Fight');$('menuMsg').textContent='Share the same code with up to 3 friends.'}
+function leave(){document.exitPointerLock?.();window.DishVoice?.stop();micUi(false);$('mic').hidden=true;fx2.clearRect(0,0,W,H);if(net){net.leave().catch(()=>{});net=null}online=false;mode='menu';clearPeople();players=[];remote.clear();resetRound();$('roomtag').hidden=true;show('menu');status('Dish Fight');$('menuMsg').textContent='Share the same code with up to 3 friends.'}
 
 // ---------- simulation ----------
 function stepMe(dt){

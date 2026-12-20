@@ -1,8 +1,8 @@
 // Dish Fight service worker: lets the game install as an app and start fast.
 // Game code (html/js/css) is fetched fresh when online so updates show up at once;
 // big files (3D models, engine, pictures) come from the cache after the first visit.
-const CACHE = 'dishfight-v1';
-const CORE = ['./', 'index.html', 'style.css', 'game.js', 'family.js', 'net.js', 'kitchen.jpg',
+const CACHE = 'dishfight-v2';
+const CORE = ['./', 'index.html', 'style.css', 'game.js', 'family.js', 'net.js', 'voice.js', 'kitchen.jpg',
   'vendor/three.min.js', 'vendor/peerjs.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

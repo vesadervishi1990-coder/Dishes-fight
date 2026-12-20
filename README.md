@@ -65,6 +65,13 @@ Any Node.js host that supports WebSockets works. With Render's free plan, for ex
 
 Railway, Fly.io and Glitch work the same way.
 
+## Voice chat
+
+Everyone in a room can hear each other as soon as they join. Tap the 🔇 mic
+button at the top to talk (the browser asks for microphone permission once),
+tap it again to mute. Voice goes directly between phones through PeerJS, so it
+works on Vercel too. The code is in `public/voice.js`.
+
 ## Install it as an app
 
 Dish Fight is a web app (PWA), so it installs straight from the browser with

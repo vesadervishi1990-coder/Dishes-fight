@@ -157,3 +157,6 @@ h1 em{display:block;color:#ffca37;font-style:normal}
  #joy.on{opacity:1}
  #knob{left:34px;top:34px;width:42px;height:42px;background:#ffffff59;box-shadow:none}
 }
+#mic{pointer-events:auto;min-height:0;height:32px;padding:4px 12px;font:700 13px Inter,system-ui,sans-serif;border:1px solid #ffffff40;margin-left:auto}
+#mic.on{background:#1f9d55d9;border-color:#a5f3c4}
+@media(max-width:520px){#roomtag{display:none}#mic .t{display:none}#mic{padding:4px 9px}}
