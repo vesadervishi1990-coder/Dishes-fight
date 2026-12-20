@@ -69,13 +69,13 @@ Railway, Fly.io and Glitch work the same way.
 
 | Phone | Computer |
 | --- | --- |
-| Left stick: walk (push it all the way to run) | W A S D, Shift to run |
+| Left side: put your thumb anywhere to walk (push far to run) | W A S D, Shift to run |
 | Drag the right side: look around, up and down | Click once to lock the mouse, then move it |
-| Hold THROW to charge (aim arc shows), release to throw | Hold the left mouse button, or hold F |
-| Plate / Cup / Glass buttons | 1 / 2 / 3 |
-| TRAY button: block | Space or right-click |
-| DUCK button: crouch behind cover | C |
-| Taunt button | T |
+| Right side: tap to throw, or hold to aim with the arc and let go | Hold the left mouse button, or hold F |
+| The best dish that is ready is picked for you | 1 / 2 / 3 |
+| Swipe up on the right side: block with the tray | Space or right-click |
+| Swipe down on the right side: duck | C |
+| (phones have no buttons, so the screen stays clear) | T: taunt |
 
 ## Game events
 
@@ -84,7 +84,7 @@ Railway, Fly.io and Glitch work the same way.
 - **Grandma's slipper** — Grab the pink slipper for a fast 30-damage throw. In practice, walk right from your starting position.
 - **Tray timing** — Press right-click, Space or TRAY to block frontal attacks for 650 ms. In the first 330 ms, thrown dishes, food and Grandma's slipper go back to the sender. The tray recovers in 150 ms. Press during recovery to queue the next block.
 
-- **Who did it?** Mom calls at most two votes per match. Breaking china adds 9% per piece to Mom's anger. She arrives at 100% or after 35 seconds. Combat pauses for five seconds. Aim and click, press 1–3 or tap a name to accuse someone. You can change your vote. Press C or tap Hide dish to hide evidence.
+- **Who did it?** (turned off for now: set `VOTING` to `true` in `public/game.js` to bring it back.) Mom calls at most two votes per match. Breaking china adds 9% per piece to Mom's anger. She arrives at 100% or after 35 seconds. Combat pauses for five seconds. Aim and click, press 1–3 or tap a name to accuse someone. You can change your vote. Press C or tap Hide dish to hide evidence.
 - **Verdict** — Mom chases the leading suspect and throws a slipper at each leader. A full tie punishes everyone. In a partial tie, one suspect visibly holding a dish near the last break can take the blame. Outside full ties, there's a 25% chance the camera identifies the last culprit instead. A full meter or three votes means two slippers. You can dodge or block.
 - **Banana revenge** — In practice, walk left from spawn for a banana. It restores up to 10 HP and equips a peel. Throw it anywhere. Even you, Mom and Grandma can slip. A fall lasts 1.5 seconds and can fling your held item.
 - **Soap and water** — Throw soap or a water bucket to create a slick patch. Soap sends you sliding for 2.6 seconds and water for 1.55 seconds. Traps disappear on contact.

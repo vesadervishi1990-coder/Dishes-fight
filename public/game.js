@@ -481,6 +481,7 @@ let players=[];const remote=new Map();
 let projs=[],shards=[],cracks=[],pops=[],shake=0,flash=0,bob=0,throwKick=0,slowUntil=0,slowShown=false;
 let hasTeapot=false,combo=0,lastHitT=0,stats={thrown:0,hits:0,broken:0,taken:0,kos:0};
 const VOTE_LIMIT=2;
+const VOTING=false; // Mom's "Who did it?" vote. Turned off for now: set to true to bring it back.
 const mom={phase:0,t:0,seq:0,lastSeen:0,next:0,anger:0,result:null};
 let pkup={id:0,x:0,z:0,on:false,next:0,claimed:new Set()},myGp=0,hbList=[],hbSeq=0,sayN=0,sayI=0;const seenHb=new Set(),seenSay=new Map();
 let dish='plate',cdUntil={plate:0,cup:0,glass:0},shieldUntil=0,shieldCd=0;
@@ -786,7 +787,7 @@ const desktop=matchMedia('(pointer:fine) and (hover:hover)').matches;
 if(desktop){
   ['d-plate','d-cup','d-glass','tray','taunt'].forEach((id,i)=>$(id).dataset.key=['1','2','3','SPACE','T'][i]);
   $('hint').textContent='Click to look · WASD move · Hold click or F to aim · C duck · Space just before impact to return';
-}else $('hint').textContent='Stick to move · Drag to look · Hold THROW to aim · Tap TRAY just before impact to return';
+}else $('hint').textContent='Left thumb: move · Right: drag to look, tap to throw, hold to aim · Swipe up: block · Swipe down: duck';
 const controlTip=$('hint').textContent;
 $('retry').onclick=startPractice;
 const saved={};
@@ -961,7 +962,7 @@ function resetRound(){
   Object.assign(mom,{phase:0,next:performance.now()+35000});momHide();pkup.on=false;pickMesh.visible=false;pkup.next=performance.now()+rnd(9000,14000);pkup.claimed.clear();myGp=0;hbList=[];$('feed').textContent='';
   me.hp=100;me.pitch=0;me.cr=0;me.crk=0;$('crouch').classList.remove('on');charging=null;cdUntil={plate:0,cup:0,glass:0};shieldUntil=shieldCd=0;bufferedBlock=false;$('tray').classList.remove('guarding');endAt=0;maxSeen=0;myThrows=[];spect=false;updateMe()}
 function placeMe(i){const s=SEATS[i%4];me.x=s[0];me.z=s[1];me.yaw=Math.atan2(s[0],s[1])}
-function show(id){$('temper').hidden=mode!=='play';for(const c of['menu','lobby','end'])$(c).hidden=c!==id;const playing=mode==='play'&&!spect;$('controls').hidden=!playing;$('cross').hidden=!playing;$('hpwrap').hidden=!playing}
+function show(id){$('temper').hidden=!VOTING||mode!=='play';for(const c of['menu','lobby','end'])$(c).hidden=c!==id;const playing=mode==='play'&&!spect;$('controls').hidden=!playing;$('cross').hidden=!playing;$('hpwrap').hidden=!playing}
 function nameVal(){const n=$('name').value.trim().slice(0,14)||'Player';try{localStorage.setItem('dishfight-name',n)}catch(e){}return n}
 function status(t){$('status').textContent=t}
 function updateMe(){$('mybar').style.width=me.hp+'%';$('myhp').textContent=me.hp}
@@ -979,7 +980,7 @@ let hintT=0;function hintShow(){
   const hint=$('hint');
   hint.textContent=controlTip;hint.style.opacity=1;clearTimeout(hintT);
   hintT=setTimeout(()=>{
-    hint.textContent='Bananas heal 10 HP. Throw the peel! Break china to call Mom for a vote.';
+    hint.textContent='Bananas heal 10 HP. Throw the peel! Watch out for Grandma.';
     hintT=setTimeout(()=>hint.style.opacity=0,4600);
   },4700);
 }
@@ -1063,19 +1064,27 @@ stage.addEventListener('pointerdown',e=>{
     return;
   }
   if(e.pointerType==='mouse'){if(e.button===2){raiseTray();return}if(document.pointerLockElement!==stage){try{stage.requestPointerLock()}catch(_){}}else if(e.button===0)startCharge();return}
-  if(e.clientX<W*.45&&e.clientY>H*.45&&joy.id==null){const jr=joyEl.getBoundingClientRect();joy.id=e.pointerId;joy.ox=jr.left+jr.width/2;joy.oy=jr.top+jr.height/2;moveJoy(e)}
-  else if(!look){look={id:e.pointerId,x:e.clientX,y:e.clientY}}
+  // Phones have no buttons: the left thumb drops a joystick wherever it lands,
+  // the right thumb looks, taps to throw, holds to aim, and swipes to block or duck.
+  if(e.clientX<W*.45&&joy.id==null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;const sr=stage.getBoundingClientRect();joyEl.style.left=(e.clientX-sr.left-joyEl.offsetWidth/2)+'px';joyEl.style.top=(e.clientY-sr.top-joyEl.offsetHeight/2)+'px';joyEl.style.bottom='auto';joyEl.classList.add('on');moveJoy(e)}
+  else if(!look){const now=performance.now();look={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:e.timeStamp,pitch:me.pitch,yaw:me.yaw,moved:false};
+    look.hold=setTimeout(()=>{if(look&&!look.moved){readyDish();startCharge()}},230)}
   else return;
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
 });
 function moveJoy(e){const dx=e.clientX-joy.ox,dy=e.clientY-joy.oy,d=Math.hypot(dx,dy),m=Math.min(d,52)/(d||1);joy.x=dx*m/52;joy.y=dy*m/52;knob.style.transform=`translate(${dx*m}px,${dy*m}px)`}
 stage.addEventListener('pointermove',e=>{
   if(e.pointerId===joy.id){moveJoy(e);return}
-  if(look&&e.pointerId===look.id){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;me.yaw-=dx*.0058;me.pitch=clamp(me.pitch-dy*.0045,-.85,.75)}
+  if(look&&e.pointerId===look.id){const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;if(Math.hypot(e.clientX-look.sx,e.clientY-look.sy)>12)look.moved=true;me.yaw-=dx*.0058;me.pitch=clamp(me.pitch-dy*.0045,-.85,.75)}
 });
 function endPtr(e){
-  if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform='';return}
-  if(look&&e.pointerId===look.id){look=null;return}
+  if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform='';joyEl.classList.remove('on');return}
+  if(look&&e.pointerId===look.id){const L=look;look=null;clearTimeout(L.hold);if(e.type==='pointercancel'){charging=null;return}
+    if(charging){releaseCharge();return}
+    const dt=e.timeStamp-L.t,dx=e.clientX-L.sx,dy=e.clientY-L.sy,moved=L.moved||Math.hypot(dx,dy)>12;
+    if(!moved&&dt<350){readyDish();if(canThrow())myThrow(.72);return}
+    if(dt<320&&Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.6){me.pitch=L.pitch;me.yaw=L.yaw;if(dy<0)raiseTray();else setCrouch(!me.cr)}
+    return}
   if(e.pointerType==='mouse'&&e.button===0&&document.pointerLockElement===stage)releaseCharge();
 }
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===stage&&mode==='play'){me.yaw-=e.movementX*.0024;me.pitch=clamp(me.pitch-e.movementY*.0024,-.85,.75)}});
@@ -1086,6 +1095,7 @@ const tb=$('throwBtn');tb.addEventListener('pointerdown',e=>{e.preventDefault();
 for(const ev of['pointerup','pointercancel'])tb.addEventListener(ev,e=>{e.preventDefault();if(ev==='pointercancel')charging=null;else releaseCharge()});
 tb.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();startCharge()}});tb.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();releaseCharge()}});
 stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
+function readyDish(){const now=performance.now();if(pocket||hasTeapot||now>=cdUntil[dish])return;const k=['glass','plate','cup'].find(d=>now>=cdUntil[d]);if(k)pick(k)}
 function pick(k){dish=k;for(const d of Object.keys(DISH))$('d-'+d).classList.toggle('on',d===k)}
 for(const d of Object.keys(DISH))$('d-'+d).addEventListener('click',()=>{audio();pick(d)});
 const BLOCK_MS=650,RECOVERY_MS=150;
@@ -1408,7 +1418,7 @@ function chaosState(now){
 function readHouse(hp,now){
   const state=hp.house;if(!state)return;
   mom.anger=clamp(num(state.anger),0,100);
-  if(state.phase===1&&num(hp.ev)>mom.lastSeen&&num(hp.ev)<=VOTE_LIMIT){
+  if(VOTING&&state.phase===1&&num(hp.ev)>mom.lastSeen&&num(hp.ev)<=VOTE_LIMIT){
     mom.lastSeen=mom.seq=num(hp.ev);startMom();
   }
   // A new host may have joined between votes or missed the ballot.
@@ -1540,8 +1550,8 @@ function momThrowAt(target){
 }
 function momTick(now,dt){
   $('anger').value=mom.anger;$('heat').textContent=mom.anger+'%';
-  $('temper').hidden=mode!=='play'||(mom.seq>=VOTE_LIMIT&&!mom.phase);
-  if(!mom.phase&&mom.seq<VOTE_LIMIT&&isHost()&&!endAt&&live().length>=2&&(now>=mom.next||mom.anger>=100)){
+  $('temper').hidden=!VOTING||mode!=='play'||(mom.seq>=VOTE_LIMIT&&!mom.phase);
+  if(VOTING&&!mom.phase&&mom.seq<VOTE_LIMIT&&isHost()&&!endAt&&live().length>=2&&(now>=mom.next||mom.anger>=100)){
     mom.seq=Math.max(mom.seq,mom.lastSeen)+1;mom.lastSeen=mom.seq;startMom();if(online)pub(true);
   }
   if(!mom.phase)return;
