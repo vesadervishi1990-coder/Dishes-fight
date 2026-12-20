@@ -16,10 +16,10 @@ dish-fight/
     ├── index.html     Page and menus
     ├── style.css      Look of the HUD, buttons and menus
     ├── game.js        The game: 3D room, players, throwing, physics, bots (Three.js)
-    ├── net.js         Multiplayer client that talks to server.js
+    ├── net.js         Multiplayer client: game server, or peer to peer on static hosts
     ├── family.js      Family models, clothing, facial expressions and motion
     ├── models/        Earlier glTF assets, retained for reference
-    └── vendor/        three.js and its glTF loader
+    └── vendor/        three.js, its glTF loader and PeerJS
 ```
 
 ## Run it on your computer
@@ -39,6 +39,22 @@ dish-fight/
 3. Everyone types the same room code and taps **Join room**. Then anyone taps **Start fight**.
 
 ## Put it online so anyone can play
+
+### Vercel or Netlify (easiest)
+
+Static hosts like Vercel can't run `server.js`, so the game switches to peer to
+peer on its own: the first player in a room becomes its host, and the others
+connect to them directly through the free [PeerJS](https://peerjs.com) service.
+If the host leaves, the next player takes over. Nothing to set up: import the
+GitHub repository on Vercel and share the link.
+
+Everyone must open the **same link** (for example your `...vercel.app` address)
+and type the same room code. A player on `localhost` can't meet a player on Vercel.
+
+On a few strict networks (some offices and schools) peer-to-peer links are
+blocked. If a friend can never connect, host the game server below instead.
+
+### Your own game server (most reliable)
 
 Any Node.js host that supports WebSockets works. With Render's free plan, for example:
 
@@ -78,6 +94,7 @@ Railway, Fly.io and Glitch work the same way.
 ## Credits
 
 - 3D engine: [three.js](https://threejs.org) r128 (MIT), in `public/vendor/`.
+- Peer-to-peer online play: [PeerJS](https://peerjs.com) 1.5.5 (MIT), in `public/vendor/peerjs.min.js`.
 - Character models `Soldier.glb` and `Michelle.glb` come from the three.js examples (originally from Mixamo), in `public/models/`.
 
 ## Tweaking the game
