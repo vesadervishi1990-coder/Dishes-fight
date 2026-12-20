@@ -1,0 +1,14 @@
+{
+  "name": "dish-fight",
+  "version": "1.0.0",
+  "description": "First-person 3D party game: throw plates, cups and glasses at your friends.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}

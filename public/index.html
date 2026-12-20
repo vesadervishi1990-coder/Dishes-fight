@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Dish Fight</title>
+<meta name="description" content="Dish Fight is a first-person 3D party game for up to four friends, each on their own phone. Players sneak around a realistic house, dodge, and swipe to throw plates, cups and glasses that shatter on impact, raising a tray to block, until one player is left standing. It plays like a first-person shooter or a snowball fight with china, with a practice mode against bots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx"></canvas>
+  <div id="cross" hidden></div>
+  <div class="hud"><div class="hpwrap" id="hpwrap" hidden><span>You</span><div class="bar"><i id="mybar" style="width:100%"></i></div><span id="myhp">100</span></div><span class="pill" id="status">Dish Fight</span><span class="pill" id="roomtag" hidden></span></div>
+  <ul id="feed" aria-live="polite"></ul>
+  <div id="temper" hidden><span>Mom</span><meter id="anger" min="0" max="100" value="0"></meter><b id="heat">0%</b></div>
+  <button id="pull" hidden>Pull chair</button>
+  <section id="trial" hidden>
+    <h2>Who did it? <span id="seconds"></span></h2>
+    <div id="suspects"></div>
+    <button id="innocent" aria-pressed="false">Hide dish</button>
+    <div id="voteHint"></div>
+  </section>
+  <div id="verdict" role="status" hidden></div>
+  <div class="controls" id="controls" hidden>
+    <div id="joy"><div id="knob"></div></div>
+    <div class="hint" id="hint">Stick: walk (push far to run) · drag: look · hold THROW to aim · DUCK to hide</div>
+    <button id="crouch" aria-pressed="false" aria-label="Crouch to hide behind furniture">DUCK</button>
+    <button id="throwBtn" aria-label="Hold to charge a throw, release to throw">THROW</button>
+    <div class="right">
+      <button class="dish on" id="d-plate" data-k="plate">Plate<br>15</button>
+      <button class="dish" id="d-cup" data-k="cup">Cup<br>10</button>
+      <button class="dish" id="d-glass" data-k="glass">Glass<br>25</button>
+      <button id="tray">TRAY</button>
+      <button id="taunt">Taunt</button>
+    </div>
+  </div>
+
+  <div class="card" id="menu">
+    <div class="home">
+      <h1>Dish <em>Fight!</em></h1>
+      <p>Last one standing wins. Loser does the dishes.</p>
+      <label>Your name<input id="name" maxlength="14" autocomplete="nickname" placeholder="Player"></label>
+      <button id="practice"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2L22 12 5 22Z"/></svg>Play vs bots</button>
+      <div class="divider">Or play with friends</div>
+      <div class="friends"><label>Room code<input id="code" maxlength="6" autocomplete="off" autocapitalize="characters"></label>
+      <button class="go" id="join">Join room</button></div>
+      <p class="note" id="menuMsg">Share the same code with up to 3 friends.</p>
+    </div>
+  </div>
+
+  <div class="card" id="lobby" hidden>
+    <h2>Room</h2>
+    <div class="code" id="lcode"></div>
+    <p>Friends open this page and enter this code.</p>
+    <ul id="plist"></ul>
+    <div class="row"><button class="go" id="start" disabled>Start fight</button><button id="leave">Leave</button></div>
+    <ul class="howto"><li>Left stick: walk. Push it all the way to run.</li><li>Drag the right side to look around and up or down.</li><li>Hold THROW to charge and see the aim arc. Release to throw.</li><li>Computer: click to lock the mouse, WASD to move, Shift to run, hold the left mouse button to throw, right-click or Space for the tray.</li><li>Raise TRAY just before impact to send the dish back!</li><li>The house has a kitchen, a dining room and a living room. Hide behind the fridge, the pantry, the sofa or the pillars. Walls and furniture stop dishes.</li><li>Press DUCK (C on a computer) to crouch behind low cover like the kitchen island or the sofa.</li><li>When Mom arrives, vote within five seconds. Tap a name or press 1–3. Hide your dish with C. A full tie means everyone gets the slipper!</li><li>Bananas heal 10 HP. Throw peels, soap or water to trap rivals. Press R or tap Pull chair near a crouching rival.</li><li>Grab Grandma's golden teapot for a 35-damage throw.</li></ul>
+  </div>
+
+  <button id="retry" hidden>Play again</button>
+  <div class="card" id="end" hidden>
+    <h2 id="endTitle">Winner!</h2>
+    <p id="endTxt"></p>
+    <div class="badge" id="badge"></div>
+    <ul id="stats"></ul>
+    <div class="row"><button class="go" id="again">Rematch</button><button id="toMenu">Menu</button><button id="share">Share result</button></div>
+  </div>
+  <div id="loading">Setting the table… <span id="loadPct">0%</span></div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="family.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
+
